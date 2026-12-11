@@ -1,0 +1,63 @@
+server:
+  port: 8085
+  # 只监听回环：账号接口不允许从局域网直连，必须经网关（否则可绕过 CSRF 与统一审计）
+  address: ${BIND_ADDR:127.0.0.1}
+
+spring:
+  application:
+    name: auth-service
+  threads:
+    virtual:
+      enabled: true
+
+  # 账号库：MySQL（远端 127.0.0.1）。不给本地兜底——连不上要立刻报错，
+  # 而不是悄悄连到某个本地库、建出一套空的表还以为成功了。
+  datasource:
+    url: jdbc:mysql://${AUTH_DB_HOST:127.0.0.1}:${AUTH_DB_PORT:3306}/${AUTH_DB_NAME:airag_auth}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+    username: ${AUTH_DB_USER:admin}
+    password: ${AUTH_DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 6
+      minimum-idle: 2
+      connection-timeout: 5000
+
+  # Redis：token_version 广播 / 权限集合缓存 / 登录失败计数。丢了不影响账号数据（都在 MySQL）
+  data:
+    redis:
+      host: ${AUTH_REDIS_HOST:127.0.0.1}
+      port: ${AUTH_REDIS_PORT:6379}
+      password: ${AUTH_REDIS_PASSWORD:}
+      database: ${AUTH_REDIS_DB:0}
+      timeout: 3s
+      connect-timeout: 3s
+
+app:
+  auth:
+    # HS256 密钥，≥32 字节。网关用同一份验签，所以两边必须一致
+    jwt-secret: ${AUTH_JWT_SECRET:}
+    jwt-issuer: airag
+    # access 有效期（分钟）。短是有意的：撤权的最终兜底就是等它过期
+    access-ttl-minutes: ${AUTH_ACCESS_TTL_MIN:30}
+    # refresh 有效期（天）
+    refresh-ttl-days: ${AUTH_REFRESH_TTL_DAYS:7}
+    # Cookie 名：at=access，rt=refresh，csrf=双提交令牌
+    cookie-access: airag_at
+    cookie-refresh: airag_rt
+    cookie-csrf: airag_csrf
+    cookie-secure: ${AUTH_COOKIE_SECURE:false}
+    # 登录失败 5 次锁 10 分钟（锁在 MySQL 的 locked_until，Redis 只做计数加速）
+    max-fail-count: 5
+    lock-minutes: 10
+    # 首次建管理员接口的令牌；为空则该接口关闭
+    bootstrap-token: ${AUTH_BOOTSTRAP_TOKEN:}
+    # 总开关：false 时网关放行（回滚用），本服务不校验
+    enabled: ${AUTH_ENABLED:true}
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+
+logging:
+  level:
+    com.example.airag: INFO

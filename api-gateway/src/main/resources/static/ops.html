@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>运营与评测 · 企业知识库</title>
+    <link rel="icon" href="/favicon.svg?v=13" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/common.css?v=13">
+    <link rel="stylesheet" href="/css/ops.css?v=14">
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="side-brand">
+        <span class="mark" data-robot="26"></span>
+        <div>
+            <b>企业知识库</b>
+            <small>Knowledge Console</small>
+        </div>
+    </div>
+
+    <div class="side-group">主导航</div>
+    <nav class="side-nav">
+        <a href="/index.html" data-perm="menu:console">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            工作台
+        </a>
+        <a href="/chat.html" data-perm="menu:chat">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.4 8.4 0 01-8.5 8.3 8.9 8.9 0 01-3.8-.8L3 21l1.9-5a8 8 0 01-.9-3.7A8.4 8.4 0 0112.5 3 8.4 8.4 0 0121 11.5z"/>
+            </svg>
+            问答工作台
+        </a>
+        <a href="/knowledge.html" data-perm="menu:kb">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 5.5A2.5 2.5 0 016.5 3H19v16H6.5A2.5 2.5 0 004 21.5z"/><path d="M4 5.5V21.5"/>
+            </svg>
+            知识管理
+        </a>
+        <a href="/ops.html" data-perm="menu:eval" class="active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19V9m5 10V5m5 14v-7m5 7V8"/>
+            </svg>
+            运营与评测
+        </a>
+    </nav>
+
+    <div class="side-foot">
+        <div class="side-stat">
+            <div class="row"><span>索引片段</span><b id="sbChunks">--</b></div>
+            <div class="row"><span>文档数量</span><b id="sbDocs">--</b></div>
+            <div class="live" id="sbLive"><i></i>检索服务运行中</div>
+        </div>
+    </div>
+</aside>
+
+<div class="main">
+
+    <header class="topbar">
+        <div class="crumb">运营与评测<span class="sep">/</span><b>效果看板</b></div>
+        <div class="topbar-right">
+            <button type="button" class="icon-btn" title="通知" aria-label="通知">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
+                     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/>
+                </svg>
+            </button>
+            <div class="divider"></div>
+            <div class="who">
+                <span class="avatar-chip">A</span>
+                <span class="who-name">admin</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="content">
+
+        <section class="page-head">
+            <div>
+                <h1>运营与评测</h1>
+                <p>看检索命中、看回答质量、看差评归因，再把缺口补回知识库。这一页只给"看效果"的角色用，权限与审计在知识管理页。</p>
+            </div>
+            <span class="pb-art" data-art="skyline"></span>
+        </section>
+
+        <!-- 页内锚点：窄屏横向滚动，不换成下拉，保证"一眼看到全链路有哪几块" -->
+        <nav class="subnav" id="subnav">
+            <a href="#hit" class="active">命中率分析</a>
+            <a href="#eval">效果评测</a>
+            <a href="#trace">差评归因</a>
+            <a href="#cache">缓存与校验</a>
+            <a href="#version">版本与更新</a>
+            <a href="#maint">库运维</a>
+            <a href="#fill">知识补全</a>
+        </nav>
+
+        <!-- ================= 命中率分析 ================= -->
+        <section class="panel" id="hit">
+            <div class="panel-head">
+                <h2>命中率分析</h2>
+                <span class="hint">同一 query 同时看向量、BM25、融合三段结果</span>
+            </div>
+            <div class="panel-body">
+                <div class="hit-form">
+                    <input type="text" id="hitQ" placeholder="输入一个真实问题，例如：整机保修期是多久？" autocomplete="off">
+                    <button type="button" class="btn btn-primary" id="hitBtn">检索</button>
+                    <span class="status-msg" id="hitStatus"></span>
+                </div>
+
+                <div class="flags" id="hitFlags">
+                    <span class="flag">混合检索 <b id="flagHybrid">--</b></span>
+                    <span class="flag">重排 <b id="flagRerank">--</b></span>
+                    <button type="button" class="btn-link" id="flagRefresh">刷新</button>
+                </div>
+
+                <div class="hit-cols" id="hitCols" hidden>
+                    <div class="hit-col">
+                        <div class="hc-head"><b>向量召回</b><span id="hvCount">0</span></div>
+                        <div class="hc-body" id="hvBody"></div>
+                    </div>
+                    <div class="hit-col">
+                        <div class="hc-head"><b>BM25 关键词</b><span id="hbCount">0</span></div>
+                        <div class="hc-body" id="hbBody"></div>
+                    </div>
+                    <div class="hit-col">
+                        <div class="hc-head"><b>融合结果（送模型）</b><span id="hfCount">0</span></div>
+                        <div class="hc-body" id="hfBody"></div>
+                    </div>
+                </div>
+
+                <p class="tip">
+                    为什么三列都要看：向量擅长"意思相近"，BM25 擅长"字面命中"（型号、编号、专有名词）。
+                    只在融合结果里看不出是谁召回的，改权重时就等于蒙。
+                </p>
+            </div>
+        </section>
+
+        <!-- ================= 效果评测 ================= -->
+        <section class="panel" id="eval">
+            <div class="panel-head">
+                <h2>效果评测</h2>
+                <span class="hint">四组消融 25 题 · 多跳 10 题 · 三向对照</span>
+            </div>
+            <div class="panel-body">
+                <div class="eval-actions">
+                    <button type="button" class="btn btn-primary" id="runEval">跑四组消融</button>
+                    <button type="button" class="btn" id="runAgent">跑多跳对照</button>
+                    <button type="button" class="btn" id="runFc">跑三向对照</button>
+                    <span class="status-msg" id="evalStatus"></span>
+                </div>
+
+                <div class="prog" id="progWrap" hidden>
+                    <div class="bar"><i id="progBar"></i></div>
+                    <span id="progText">0%</span>
+                </div>
+
+                <!-- 7 列在手机上必然放不下：让它横滚，别把列挤成竖排字 -->
+                <div class="table-scroll">
+                <table class="table eval-table">
+                    <thead>
+                    <tr>
+                        <th>实验组</th>
+                        <th>Recall</th>
+                        <th>正确率</th>
+                        <th>忠实度</th>
+                        <th>拒答率</th>
+                        <th>P95</th>
+                        <th>均耗时</th>
+                    </tr>
+                    </thead>
+                    <tbody id="evalRows">
+                    <tr><td colspan="7" class="empty-cell">还没有本轮结果，点上面的按钮跑一轮（约 6~10 分钟）</td></tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <div class="eval-notes" id="evalNotes"></div>
+
+                <p class="tip">
+                    评测必须分组跑：只报"全开"那一组，分数涨了也说不清是混合检索还是重排带来的。
+                    四组同时给出，才能把功劳归到具体改动上——这也是面试里最容易被追问的一点。
+                </p>
+            </div>
+        </section>
+
+        <!-- ================= 差评归因 ================= -->
+        <section class="panel" id="trace">
+            <div class="panel-head">
+                <h2>差评归因</h2>
+                <span class="hint">本地反馈 + 服务端请求流水，两边对着看</span>
+            </div>
+            <div class="panel-body">
+                <div class="split-head">
+                    <b>本机反馈记录</b>
+                    <span class="hint" id="fbHint">问答页点踩的条目会出现在这里</span>
+                </div>
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th style="width:64px">评价</th>
+                        <th>问题</th>
+                        <th style="width:120px">范围</th>
+                        <th style="width:132px">时间</th>
+                    </tr>
+                    </thead>
+                    <tbody id="fbRows">
+                    <tr><td colspan="4" class="empty-cell">还没有反馈记录</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="split-head" style="margin-top:20px">
+                    <b>服务端反馈统计</b>
+                    <span class="hint" id="fbSrvHint">近 30 天，全站口径（已落库）</span>
+                </div>
+                <div class="kv-grid" id="fbSrvGrid"></div>
+                <table class="table" style="margin-top:10px">
+                    <thead>
+                    <tr>
+                        <th>被踩的问题</th>
+                        <th>留言</th>
+                        <th style="width:150px">会话</th>
+                    </tr>
+                    </thead>
+                    <tbody id="fbSrvRows">
+                    <tr><td colspan="3" class="empty-cell">还没有差评</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="split-head" style="margin-top:20px">
+                    <b>最近请求流水</b>
+                    <span class="hint">来自 /api/trace/recent，内存只留最近 50 条</span>
+                </div>
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>问题</th>
+                        <th style="width:86px">总耗时</th>
+                        <th style="width:64px">步数</th>
+                        <th>步骤链（名称 · 毫秒）</th>
+                    </tr>
+                    </thead>
+                    <tbody id="traceRows">
+                    <tr><td colspan="4" class="empty-cell">还没有请求记录，去问答页问一句</td></tr></tr>
+                    </tbody>
+                </table>
+
+                <p class="tip">
+                    归因的顺序应该是：先看差评那条问题在流水里耗时/步数是否异常，再用上面的命中率分析重放同一个 query。
+                    两步能区分"没检索到"和"检索到了但答歪了"——这两种的修法完全不同。
+                </p>
+            </div>
+        </section>
+
+        <!-- ================= 答案缓存与引用校验 ================= -->
+        <section class="panel" id="cache">
+            <div class="panel-head">
+                <h2>答案缓存与引用校验</h2>
+                <span class="hint">两个只有接口、没有界面的能力，补上操作入口</span>
+            </div>
+            <div class="panel-body">
+                <div class="kv-grid" id="cacheGrid"></div>
+
+                <div class="eval-actions" style="margin-top:14px">
+                    <button type="button" class="btn" id="cacheRefresh">刷新统计</button>
+                    <button type="button" class="btn btn-primary" id="cacheWarm" data-perm="chat:cache:warm">预热固定问题</button>
+                    <button type="button" class="btn" id="cacheClear" data-perm="chat:cache:clear">清空缓存</button>
+                    <span class="status-msg" id="cacheStatus"></span>
+                </div>
+
+                <label class="op-label" for="warmQs">要预热的问题（一行一条，默认取客服固定问题）</label>
+                <textarea id="warmQs" class="op-textarea" rows="4"
+                          placeholder="课程可以退款吗？&#10;上课时间怎么调？"></textarea>
+
+                <div class="split-head" style="margin-top:18px">
+                    <b>引用校验</b>
+                    <span class="hint">纯字符串比对，不调模型，毫秒级返回</span>
+                </div>
+                <div class="op-two">
+                    <div>
+                        <label class="op-label" for="verifyAnswer">答案正文</label>
+                        <textarea id="verifyAnswer" class="op-textarea" rows="5"
+                                  placeholder="把要校验的回答粘进来"></textarea>
+                    </div>
+                    <div>
+                        <label class="op-label" for="verifySnips">引用片段（一行一条：来源|原文）</label>
+                        <textarea id="verifySnips" class="op-textarea" rows="5"
+                                  placeholder="退款政策.md|开课前 7 天可全额退款…"></textarea>
+                    </div>
+                </div>
+                <div class="eval-actions" style="margin-top:10px">
+                    <button type="button" class="btn btn-primary" id="verifyBtn">校验引用</button>
+                    <span class="status-msg" id="verifyStatus"></span>
+                </div>
+                <div class="verify-out" id="verifyOut" hidden></div>
+
+                <p class="tip">
+                    缓存键是「问题 + 检索范围 + 索引版本」：文档一改，索引版本变，旧答案自动失效，
+                    所以"清空缓存"只在应急时用（比如换了 prompt 模板但没动索引）。
+                </p>
+            </div>
+        </section>
+
+        <!-- ================= 版本与更新 ================= -->
+        <section class="panel" id="version">
+            <div class="panel-head">
+                <h2>版本与更新</h2>
+                <span class="hint">prompt 版本 + 索引快照</span>
+            </div>
+            <div class="panel-body">
+                <div class="split-head">
+                    <b>Prompt 模板</b>
+                    <button type="button" class="btn" id="reloadPrompt">重新加载</button>
+                </div>
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th style="width:230px">键</th>
+                        <th style="width:70px">版本</th>
+                        <th style="width:80px">字数</th>
+                        <th>首行</th>
+                    </tr>
+                    </thead>
+                    <tbody id="promptRows">
+                    <tr><td colspan="4" class="empty-cell">读取中…</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="split-head" style="margin-top:20px">
+                    <b>索引概况</b>
+                    <span class="hint">重启从快照加载，不重复向量化</span>
+                </div>
+                <div class="kv-grid" id="idxGrid"></div>
+
+                <p class="tip">
+                    改 prompt 是改 ./prompts 下的 md 文件，不是改代码；启动只会补齐缺失模板、不覆盖已有内容，
+                    所以线上效果变了要回看"哪个版本的模板在生效"——这就是这张表存在的理由。
+                </p>
+            </div>
+        </section>
+
+        <!-- ================= 知识库运维 ================= -->
+        <section class="panel" id="maint">
+            <div class="panel-head">
+                <h2>知识库运维</h2>
+                <span class="hint">调权重、同步上传、清库——三个不可逆或影响面大的动作</span>
+            </div>
+            <div class="panel-body">
+                <div class="split-head">
+                    <b>BM25 权重</b>
+                    <span class="hint">混合检索里关键词占多少；0 = 纯向量，1 = 纯 BM25</span>
+                </div>
+                <div class="eval-actions">
+                    <input type="number" id="bm25W" class="op-num" min="0" max="1" step="0.05" value="0.3">
+                    <button type="button" class="btn" id="bm25Btn" data-perm="kb:doc:write">应用权重</button>
+                    <span class="status-msg" id="bm25Status"></span>
+                </div>
+
+                <div class="split-head" style="margin-top:18px">
+                    <b>同步入库</b>
+                    <span class="hint">上传后当场等结果，不走后台任务（适合一两篇补录）</span>
+                </div>
+                <div class="eval-actions">
+                    <input type="file" id="syncFile" class="op-text">
+                    <label class="op-check"><input type="checkbox" id="syncForce"> 强制重建</label>
+                    <button type="button" class="btn" id="syncBtn" data-perm="kb:doc:write">同步入库</button>
+                    <span class="status-msg" id="syncStatus"></span>
+                </div>
+
+                <div class="split-head" style="margin-top:18px">
+                    <b style="color:#dc2626">清空索引</b>
+                    <span class="hint">删除全部片段与向量；原始文档文件保留</span>
+                </div>
+                <div class="eval-actions">
+                    <button type="button" class="btn btn-danger" id="clearKbBtn" data-perm="kb:doc:write">清空全部索引</button>
+                    <span class="status-msg" id="clearKbStatus"></span>
+                </div>
+
+                <p class="tip">
+                    清索引不可撤销，重建要重新解析和向量化（9 篇约 3~5 分钟）。确认手里有原始文件再点。
+                </p>
+            </div>
+        </section>
+
+        <!-- ================= 知识补全（收口到知识管理） ================= -->
+        <section class="panel" id="fill">
+            <div class="panel-head">
+                <h2>知识补全</h2>
+                <span class="hint">缺口补回库里，闭环才算走完</span>
+            </div>
+            <div class="panel-body">
+                <p class="tip" style="margin-top:0">
+                    上面三步能告诉你"哪条问题没答好、卡在召回还是生成"，但修法只有一条：把缺的内容补进知识库，
+                    或者把切得太碎的片段合并。补全动作在
+                    <a href="/knowledge.html" data-perm="menu:kb" style="color:var(--brand)">知识管理</a>页完成，
+                    补完再回来重放同一个 query，指标才算闭环。
+                </p>
+                <div class="eval-actions" style="margin-top:14px">
+                    <a class="btn btn-primary" href="/knowledge.html#kb" data-perm="menu:kb">去补文档</a>
+                    <a class="btn" href="#hit" id="backToHit">回命中率分析重放</a>
+                </div>
+            </div>
+        </section>
+
+        <footer class="foot">
+            <span>Spring Boot 3.5 · Spring AI 1.0 · JDK 21</span>
+            <span id="footText">运营闭环</span>
+        </footer>
+
+    </div>
+</div>
+
+<script src="/js/auth-guard.js?v=3"></script>
+<script src="/js/common.js?v=13"></script>
+<script src="/js/ops.js?v=14"></script>
+</body>
+</html>

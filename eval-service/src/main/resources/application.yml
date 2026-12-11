@@ -1,0 +1,40 @@
+server:
+  port: 8083
+  # 只监听回环：外部必须经网关进来，直连业务端口会绕过鉴权
+  address: ${BIND_ADDR:127.0.0.1}
+
+spring:
+  application:
+    name: eval-service
+  threads:
+    virtual:
+      enabled: true
+  ai:
+    openai:
+      # 与 chat-service 用同一套地址/密钥/模型变量，否则"评测"和"线上"会悄悄分叉
+      base-url: ${CHAT_BASE_URL:https://api.deepseek.com}
+      api-key: ${CHAT_API_KEY:${DEEPSEEK_API_KEY}}
+      chat:
+        options:
+          # 与 chat-service 保持同一个模型，否则"评测量到的"不是"用户看到的"
+          model: ${CHAT_MODEL:deepseek-chat}
+          temperature: 0.1
+          max-tokens: ${CHAT_MAX_TOKENS:2048}
+      embedding:
+        enabled: false
+
+app:
+  chat-base-url: ${CHAT_URL:http://localhost:8082}
+  # 调 chat-service 的等待上限（秒），必须大于 chat 侧的 app.rag.internal-timeout-seconds，
+  # 否则超时会被这层先掐断，日志里看不出是模型慢还是链路断
+  chat-rpc-timeout-seconds: ${EVAL_RPC_TIMEOUT:180}
+  eval-dir: ${KB_HOME:D:/file/konwledge}/eval
+  chunk-size: 800
+  chunk-overlap: 350
+  top-k: 5
+  candidate-k: 20
+  rerank-model: BAAI/bge-reranker-v2-m3
+
+logging:
+  level:
+    com.example.airag: INFO

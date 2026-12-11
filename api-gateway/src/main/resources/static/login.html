@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>登录 · 企业知识库</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/css/login.css?v=1" />
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="brand">
+      <div class="logo">知</div>
+      <div>
+        <h1>企业知识库</h1>
+        <p>AI 问答 · 智能客服 · 知识管理</p>
+      </div>
+    </div>
+
+    <form id="loginForm" autocomplete="on">
+      <label class="field">
+        <span>账号</span>
+        <input id="username" name="username" type="text" autocomplete="username"
+               placeholder="请输入用户名" required autofocus />
+      </label>
+      <label class="field">
+        <span>密码</span>
+        <input id="password" name="password" type="password" autocomplete="current-password"
+               placeholder="请输入密码" required />
+      </label>
+
+      <div class="err" id="err" role="alert"></div>
+
+      <button id="submit" type="submit">登 录</button>
+    </form>
+
+    <div class="foot">
+      <span>本系统仅限授权人员使用，登录行为会被记录</span>
+    </div>
+  </div>
+</div>
+<script src="/js/login.js?v=2"></script>
+</body>
+</html>

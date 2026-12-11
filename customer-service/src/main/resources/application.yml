@@ -1,0 +1,70 @@
+server:
+  port: 8084
+  # 只监听回环：外部必须经网关进来，直连业务端口会绕过鉴权
+  address: ${BIND_ADDR:127.0.0.1}
+
+spring:
+  application:
+    name: customer-service
+  threads:
+    virtual:
+      enabled: true
+
+  # ---------------------------------------------------------------- 主库：PostgreSQL
+  # 工单 / 满意度 / 问答日志。默认连远端 127.0.0.1，不退回 localhost——
+  # "连不上远端"和"悄悄用了本地库"必须能区分开，所以这里不给本地兜底。
+  datasource:
+    url: jdbc:postgresql://${CS_PG_HOST:127.0.0.1}:${CS_PG_PORT:5432}/${CS_PG_DB:customerService}?sslmode=disable
+    username: ${CS_PG_USER:postgres}
+    password: ${CS_PG_PASSWORD:${DB_PASSWORD:}}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 6
+      minimum-idle: 2
+      connection-timeout: 8000
+
+  # ---------------------------------------------------------------- 会话：Redis
+  # 会话列表与逐轮消息只放这里，7 天过期。丢了不影响工单（工单在 PG）。
+  data:
+    redis:
+      host: ${CS_REDIS_HOST:127.0.0.1}
+      port: ${CS_REDIS_PORT:6379}
+      password: ${CS_REDIS_PASSWORD:}
+      timeout: 3s
+      connect-timeout: 3s
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 4
+
+app:
+  knowledge:
+    base-url: ${KNOWLEDGE_URL:http://localhost:8081}
+  # ---------------------------------------------------------------- 业务档案：MySQL
+  # 客户 / 套餐 / 账单。个性化回答的数据来源，和知识库严格分开。
+  mysql:
+    url: jdbc:mysql://${CS_MYSQL_HOST:127.0.0.1}:${CS_MYSQL_PORT:3306}/cs?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8
+    username: ${CS_MYSQL_USER:admin}
+    password: ${CS_MYSQL_PASSWORD:}
+    maximum-pool-size: 4
+    connection-timeout: 8000
+  cs:
+    # 客服只在这一类语料里回答；按名字解析 id，不用写死（重建库后 id 会变）
+    category-name: ${CS_CATEGORY_NAME:客服语料}
+    brand: 青禾教育
+    agent-name: 学务顾问 小禾
+    # 人工服务时段，用于判断"在线/已登记"
+    service-start: "09:00"
+    service-end: "21:00"
+    # 工单号前缀：GD + yyyyMMdd + 6 位流水
+    ticket-prefix: QH
+    # 会话在 Redis 里保留天数
+    session-ttl-days: 7
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+
+logging:
+  level:
+    com.example.airag: INFO

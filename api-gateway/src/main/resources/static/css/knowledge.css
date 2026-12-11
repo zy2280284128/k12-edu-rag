@@ -1,0 +1,297 @@
+/* 知识管理页：三张指标卡 + 知识库分类 + 上传区（沿用 upload.css）+ 文档表 + 权限与审计
+   页内锚点、表格横滚、说明块在 common.css；这一页只写独有的东西。 */
+
+.kb-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* 上传区在知识管理页是"面板里的一个区块"，拖拽区压矮一点，
+   不然一进页就被 200px 的虚线框占满，看不出下面还有文档表 */
+#kb .dropzone { padding: 22px 18px; }
+#kb .dropzone .dz-bot { width: 48px; height: 48px; }
+
+#kb .panel-body { padding: 16px 18px 18px; }
+
+/* ================= 知识库分类 =================
+   分类卡是"可点的筛选器 + 一行元信息"，不用树结构：
+   知识库分类是并集（一篇文档只属于一个分类），树只会让人以为能无限嵌套。 */
+
+.cat-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px 18px 4px;
+}
+
+.cat-input {
+  flex: 1 1 260px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 13px;
+  color: var(--text);
+}
+.cat-input:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(22, 100, 255, .1);
+}
+
+.cat-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(184px, 1fr));
+  gap: 12px;
+  padding: 14px 18px 4px;
+}
+
+.cat-empty { grid-column: 1 / -1; padding: 8px 0; }
+
+.cat-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 11px 12px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.cat-card:hover {
+  border-color: #c8d6ea;
+  box-shadow: 0 2px 8px rgba(12, 34, 66, .06);
+}
+.cat-card.active {
+  border-color: var(--brand);
+  box-shadow: inset 0 0 0 1px rgba(22, 100, 255, .28);
+  background: #f7faff;
+}
+.cat-card:focus-visible {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(22, 100, 255, .14);
+}
+
+/* "未分类"是兜底桶：虚线边框，暗示它不是用户建的 */
+.cat-card.none { border-style: dashed; background: #fbfcfe; }
+
+.cat-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+}
+
+.cat-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cat-acts {
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.cat-card:hover .cat-acts,
+.cat-card:focus-within .cat-acts { opacity: 1; }
+
+.cat-act {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.cat-act:hover { color: var(--brand); text-decoration: underline; }
+.cat-act.danger:hover { color: var(--danger); }
+
+.cat-meta {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 上传动作行里的"归入"下拉 */
+.cat-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.cat-select {
+  height: 30px;
+  max-width: 190px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 12.5px;
+  color: var(--text);
+  cursor: pointer;
+}
+.cat-select:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(22, 100, 255, .1);
+}
+.cat-select:disabled { opacity: .6; cursor: progress; }
+
+/* 表格里的归属下拉比上传区更窄，行高才能跟上 */
+.table td .cat-select {
+  height: 26px;
+  max-width: 158px;
+  font-size: 12px;
+}
+
+/* 审计表的说明文字不需要额外留白 */
+#audit .table-scroll { margin-top: 0; }
+
+#audit .table td code { white-space: nowrap; }
+
+@media (max-width: 1080px) {
+  .kb-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+}
+
+@media (max-width: 960px) {
+  .kb-kpis { grid-template-columns: 1fr 1fr; }
+  .kb-kpis .kpi:last-child { grid-column: span 2; }
+  #kb .dropzone { padding: 18px 14px; }
+  .cat-list { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+}
+
+@media (max-width: 720px) {
+  .kb-kpis { grid-template-columns: 1fr; }
+  .kb-kpis .kpi:last-child { grid-column: auto; }
+  .cat-toolbar { padding: 12px 14px 2px; }
+  .cat-list { padding: 12px 14px 2px; grid-template-columns: 1fr 1fr; }
+  /* 触屏没有 hover，分类卡的操作按钮常显，否则永远点不到 */
+  .cat-acts { opacity: 1; }
+  .cat-pick { width: 100%; }
+  .cat-select { max-width: none; flex: 1; }
+
+  /* 手机上"所属分类"是唯一能在行内改归属的入口，不能藏；
+     片段数在上面的分类卡和面板底部都有汇总，所以窄屏先让位给文件名 + 分类下拉 + 操作。 */
+  .docs-table .c-num { display: none; }
+  .docs-table td.name {
+    white-space: nowrap;
+    max-width: 152px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .docs-table td .cat-select { max-width: 118px; }
+  #audit .table { min-width: 560px; }
+}
+/* ============ 选择 + 彻底删除（M8） ============
+   为什么给"移除"之外再加一个"彻底删除"：原来的移除只摘索引、留源文件，
+   重启或重新上传又会回来。这两件事的后果差得远，界面上必须分开，不能靠一个按钮加参数糊过去。 */
+
+.panel-head .head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.pick-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef3ff;
+  color: var(--brand);
+  font-size: 12px;
+}
+.pick-badge b { font-variant-numeric: tabular-nums; }
+
+.btn-danger {
+  border-color: #f0c9c6;
+  color: var(--danger);
+  background: #fff;
+}
+.btn-danger:hover:not(:disabled) { border-color: var(--danger); background: var(--danger-soft); }
+.btn-danger:disabled { opacity: .5; cursor: not-allowed; }
+
+.btn-danger-solid {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+.btn-danger-solid:hover { background: #b83434; border-color: #b83434; color: #fff; }
+
+.docs-table .c-check { text-align: center; }
+.docs-table .c-check input { width: 14px; height: 14px; accent-color: var(--danger); cursor: pointer; }
+.docs-table tr.picked { background: #fff6f5; }
+
+/* 二次确认弹窗 */
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(16, 27, 45, .45);
+}
+.modal-mask[hidden] { display: none; }
+.modal {
+  width: 100%;
+  max-width: 460px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(16, 27, 45, .28);
+  overflow: hidden;
+}
+.modal-head { display: flex; align-items: center; gap: 9px; padding: 16px 18px 0; }
+.modal-head h3 { font-size: 15.5px; }
+.modal-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px; height: 30px;
+  border-radius: 9px;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.modal-body { padding: 10px 18px 4px; font-size: 13px; color: var(--text); line-height: 1.75; }
+.modal-body ul { margin: 4px 0 8px; padding-left: 18px; }
+.modal-body li { margin: 2px 0; }
+.modal-body code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #f4f7fc;
+  font-size: 12px;
+}
+.modal-file {
+  margin: 6px 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f7f9fd;
+  border: 1px solid var(--line);
+  font-weight: 500;
+  word-break: break-all;
+}
+.modal-warn { color: var(--danger); font-weight: 500; }
+.modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 18px 16px;
+}
+
+/* ---- 文档片段预览 ---- */
+.chunk-list{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.chunk{border:1px solid #eef2f8;border-radius:8px;background:#fbfcfe;padding:8px 10px}
+.chunk-head{display:flex;gap:10px;align-items:center;font-size:11.5px;color:#96a3b6;margin-bottom:4px}
+.chunk-head b{color:#1664ff}
+.chunk-head .mono{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:#b0bccd;margin-left:auto}
+.chunk pre{margin:0;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:12.5px;line-height:1.65;color:#324156}

@@ -1,0 +1,77 @@
+server:
+  port: 8082
+  # 只监听回环：外部必须经网关进来，直连业务端口会绕过鉴权
+  address: ${BIND_ADDR:127.0.0.1}
+
+spring:
+  application:
+    name: chat-service
+  threads:
+    virtual:
+      enabled: true
+  # PostgreSQL 数据源：会话/trace/反馈落库
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/chatService?sslmode=disable}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 8
+      minimum-idle: 2
+  ai:
+    openai:
+      # 模型服务地址：默认官方 API；内网 Ollama 用 http://127.0.0.1:11434
+      # 注意 base-url 不要带 /v1——Spring AI 会自己拼 /v1/chat/completions，
+      # 带上就变成 /v1/v1/... 直接 404（这个坑踩过一次，写在这里免得再踩）。
+      base-url: ${CHAT_BASE_URL:https://api.deepseek.com}
+      # 密钥只从环境变量注入；Ollama 不校验密钥，但 Spring AI 要求非空，填 sk-local 即可
+      api-key: ${CHAT_API_KEY:${DEEPSEEK_API_KEY}}
+      chat:
+        options:
+          # 官方模型：deepseek-chat / deepseek-reasoner；内网 Ollama：deepseek-local / deepseek-7b
+          model: ${CHAT_MODEL:deepseek-chat}
+          temperature: 0.3
+          # 内网 R1 蒸馏模型会先输出思考过程，给小了正文会被吃光（100 token 实测返回空）
+          max-tokens: ${CHAT_MAX_TOKENS:2048}
+      embedding:
+        enabled: false
+
+app:
+  knowledge:
+    base-url: ${KNOWLEDGE_URL:http://localhost:8081}
+  rag:
+    data-dir: ${KB_HOME:D:/file/konwledge}/data
+    prompt-dir: ${KB_HOME:D:/file/konwledge}/prompts
+    top-k: 5
+    candidate-k: 20
+    max-question-length: 500
+    # 喂给模型的上下文预算（字符）。内网 CPU 推理慢，可调到 1800 省一半等待；
+# 本地推理机（i5-7300U）上压到 600，配合 chunk-budget 让"两片各取最相关的一段"
+    context-budget-chars: ${CHAT_CTX_BUDGET:3000}
+    # 单片上限（0 = 不限）。预算 600 时必须给单片设上限，否则一片 800 字吃掉全部预算
+    chunk-budget-chars: ${CHAT_CHUNK_BUDGET:0}
+    # 库外判定：向量相似度低于此值且 BM25 也没命中，就直接拒答转人工（0 = 关闭判定）
+    min-similarity: ${CHAT_MIN_SIMILARITY:0.0}
+    min-bm25: ${CHAT_MIN_BM25:6.0}
+    # 召回为空时换说法再查（本地小模型一跳几十秒，内网部署建议关掉）
+    expand-enabled: ${CHAT_EXPAND_ENABLED:true}
+    # 答案缓存：客服固定问题命中即秒回；按索引版本自动失效
+    answer-cache-enabled: ${CHAT_CACHE_ENABLED:true}
+    answer-cache-ttl-minutes: ${CHAT_CACHE_TTL_MINUTES:1440}
+    hybrid-enabled: false
+    rerank-enabled: false
+    rerank-top-n: 5
+    # /internal/ask 等同步 RPC 的等待上限（秒）。云端 30s 够用，内网 7B 单题要 80~140s，必须放宽
+    internal-timeout-seconds: ${CHAT_RPC_TIMEOUT:120}
+  agent:
+    # ReAct 单步 LLM 超时（秒）。云端 30s 宽松；内网 7B 单步 40~90s，要放大
+    llm-timeout-seconds: ${CHAT_AGENT_STEP_TIMEOUT:30}
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+logging:
+  level:
+    com.example.airag: INFO

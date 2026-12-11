@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>用户管理 · 企业知识库</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/css/admin.css?v=3" />
+</head>
+<body>
+<header class="top">
+  <div class="brand">企业知识库<small>Admin Console</small></div>
+  <nav>
+    <a href="/index.html" data-perm="menu:console">工作台</a>
+    <a href="/chat.html" data-perm="menu:chat">问答</a>
+    <a href="/cs.html" data-perm="menu:cs">客服</a>
+    <a href="/knowledge.html" data-perm="menu:kb">知识</a>
+    <a href="/ops.html" data-perm="menu:eval">运营</a>
+    <a href="/admin/users.html" data-perm="admin:user:read" class="active">用户管理</a>
+    <a href="/admin/roles.html" data-perm="admin:role:read">角色权限</a>
+    <a href="/admin/audit.html" data-perm="admin:audit:read">审计日志</a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="who" id="who">--</div>
+</header>
+
+<main class="main">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>用户</h2>
+      <span class="desc">账号存放在 MySQL（airag_auth），与知识库数据分开</span>
+      <div class="spacer"></div>
+      <input type="search" id="kw" placeholder="搜索用户名 / 显示名" style="width:200px" />
+      <button class="btn" id="btnSearch">搜索</button>
+      <button class="btn primary" id="btnNew">新建用户</button>
+    </div>
+    <div id="listWrap">
+      <div class="empty">加载中…</div>
+    </div>
+    <div class="panel-head" style="border-top:1px solid #eef2f8;border-bottom:0">
+      <span class="desc" id="summary"></span>
+      <div class="spacer"></div>
+      <button class="btn sm" id="prevPage">上一页</button>
+      <button class="btn sm" id="nextPage">下一页</button>
+    </div>
+  </section>
+</main>
+
+<div class="mask" id="mask">
+  <div class="dialog">
+    <h3 id="dlgTitle">新建用户</h3>
+    <div class="body">
+      <div class="form-row"><label>用户名</label><input type="text" id="fUsername" placeholder="登录名，创建后不可改" /></div>
+      <div class="form-row"><label>显示名</label><input type="text" id="fDisplay" placeholder="例如：张三（产品）" /></div>
+      <div class="form-row" id="pwdRow"><label>初始密码</label><input type="password" id="fPassword" placeholder="至少 8 位，含字母和数字" /></div>
+      <div class="form-row"><label>邮箱</label><input type="text" id="fEmail" placeholder="可选" /></div>
+      <div class="form-row"><label>手机</label><input type="text" id="fPhone" placeholder="可选" /></div>
+      <div class="form-row" style="align-items:flex-start">
+        <label style="padding-top:6px">角色</label>
+        <div class="checks" id="roleChecks" style="flex:1"></div>
+      </div>
+      <div class="form-row"><label>状态</label>
+        <select id="fStatus" style="flex:1">
+          <option value="1">启用</option>
+          <option value="0">停用</option>
+        </select>
+      </div>
+      <div class="hint" id="dlgHint">新建用户后，该用户首次登录请提醒其修改密码。</div>
+    </div>
+    <div class="foot">
+      <button class="btn" id="dlgCancel">取消</button>
+      <button class="btn primary" id="dlgSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/js/auth-guard.js?v=3"></script>
+<script src="/js/admin-users.js?v=1"></script>
+</body>
+</html>

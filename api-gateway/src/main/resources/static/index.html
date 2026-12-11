@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>工作台 · 企业知识库</title>
+    <link rel="icon" href="/favicon.svg?v=13" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/common.css?v=13">
+    <style>
+        /* 首页专属：两栏布局 + 快捷入口列表，量很小，不单独建文件 */
+        .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+        .grid-2 > .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+        .quick { display: flex; flex-direction: column; }
+        .quick a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 18px;
+            border-bottom: 1px solid #eef2f8;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 13px;
+        }
+        .quick a:last-child { border-bottom: 0; }
+        .quick a:hover { background: #f9fbff; color: var(--brand); }
+        .quick a .qi {
+            display: grid;
+            place-items: center;
+            width: 26px; height: 26px;
+            flex: none;
+            border-radius: 4px;
+            background: var(--brand-soft);
+            color: var(--brand);
+        }
+        .quick a .qa { margin-left: auto; color: var(--faint); }
+        .quick a span.sub { display: block; font-size: 11.5px; color: var(--faint); }
+
+        .steps { counter-reset: s; margin: 0; padding: 4px 18px 18px; list-style: none; }
+        .steps li {
+            position: relative;
+            padding: 10px 0 10px 26px;
+            font-size: 12.5px;
+            color: var(--muted);
+            border-bottom: 1px dashed #eef2f8;
+        }
+        .steps li:last-child { border-bottom: 0; }
+        .steps li::before {
+            counter-increment: s;
+            content: counter(s);
+            position: absolute;
+            left: 0; top: 11px;
+            display: grid;
+            place-items: center;
+            width: 17px; height: 17px;
+            border-radius: 50%;
+            background: var(--brand-soft);
+            color: var(--brand);
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .steps li b { color: var(--text); font-weight: 600; }
+
+        @media (max-width: 1100px) {
+            .grid-2 { grid-template-columns: minmax(0, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="side-brand">
+        <span class="mark" data-robot="26"></span>
+        <div>
+            <b>企业知识库</b>
+            <small>Knowledge Console</small>
+        </div>
+    </div>
+
+    <div class="side-group">主导航</div>
+    <nav class="side-nav">
+        <a href="/index.html" data-perm="menu:console" class="active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            工作台
+        </a>
+        <a href="/chat.html" data-perm="menu:chat">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.4 8.4 0 01-8.5 8.3 8.9 8.9 0 01-3.8-.8L3 21l1.9-5a8 8 0 01-.9-3.7A8.4 8.4 0 0112.5 3 8.4 8.4 0 0121 11.5z"/>
+            </svg>
+            问答工作台
+        </a>
+        <a href="/cs.html" data-perm="menu:cs">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v9a2.5 2.5 0 01-2.5 2.5H10l-4 3v-3H6.5A2.5 2.5 0 014 15.5z"/>
+            </svg>
+            智能客服
+        </a>
+        <a href="/knowledge.html" data-perm="menu:kb">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 5.5A2.5 2.5 0 016.5 3H19v16H6.5A2.5 2.5 0 004 21.5z"/><path d="M4 5.5V21.5"/>
+            </svg>
+            知识管理
+        </a>
+        <a href="/ops.html" data-perm="menu:eval">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19V9m5 10V5m5 14v-7m5 7V8"/>
+            </svg>
+            运营与评测
+        </a>
+    </nav>
+
+    <div class="side-foot">
+        <div class="side-stat">
+            <div class="row"><span>索引片段</span><b id="sbChunks">--</b></div>
+            <div class="row"><span>文档数量</span><b id="sbDocs">--</b></div>
+            <div class="live" id="sbLive"><i></i>检索服务运行中</div>
+        </div>
+    </div>
+</aside>
+
+<div class="main">
+
+    <header class="topbar">
+        <div class="crumb">知识库<span class="sep">/</span><b>工作台</b></div>
+        <div class="topbar-right">
+            <button type="button" class="icon-btn" title="通知" aria-label="通知">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
+                     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/>
+                </svg>
+            </button>
+            <div class="divider"></div>
+            <div class="who">
+                <span class="avatar-chip">A</span>
+                <span class="who-name">admin</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="content">
+
+        <section class="page-head">
+            <div>
+                <h1>工作台</h1>
+                <p>三个入口对应三个独立页面：问答面向使用者，知识管理面向维护者，运营与评测面向看效果的人。后续接账号体系时，按角色控制入口可见性即可，不用再拆分页面。</p>
+                <div class="pb-actions">
+                    <a class="btn btn-primary btn-lg" href="/chat.html" data-perm="menu:chat">进入问答工作台</a>
+                    <a class="btn" href="/knowledge.html" data-perm="menu:kb">知识管理</a>
+                </div>
+            </div>
+            <span class="pb-art" data-art="skyline"></span>
+        </section>
+
+        <div class="kpis">
+            <div class="kpi">
+                <div class="k-label">已索引片段</div>
+                <div class="k-value"><span id="chunkNum">--</span><small>片</small></div>
+                <div class="k-foot">结构化切分，含重叠窗口</div>
+            </div>
+            <div class="kpi">
+                <div class="k-label">文档数量</div>
+                <div class="k-value"><span id="docNum">--</span><small>个</small></div>
+                <div class="k-foot">重启从快照加载，不重复向量化</div>
+            </div>
+            <div class="kpi">
+                <div class="k-label">检索链路</div>
+                <div class="k-value" style="font-size:17px;line-height:1.5">向量检索</div>
+                <div class="k-foot">混合检索 / 重排可开关 · topK 5</div>
+            </div>
+            <div class="kpi">
+                <div class="k-label">服务状态</div>
+                <div class="k-value" style="font-size:17px;line-height:1.5">
+                    <span class="tag tag-green" id="liveTag">检测中</span>
+                </div>
+                <div class="k-foot" id="liveFoot">JDK 21 · Spring Boot 3.5</div>
+            </div>
+        </div>
+
+        <!-- 三个入口 = 三个页面 = 三条权限边界。卡片本身就是"角色 → 页面"的映射表 -->
+        <div class="modules">
+
+            <a class="module blue" href="/chat.html" data-perm="menu:chat" data-role="ROLE_USER">
+                <div class="m-top">
+                    <span class="m-icon">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 11.5a8.4 8.4 0 01-8.5 8.3 8.9 8.9 0 01-3.8-.8L3 21l1.9-5a8 8 0 01-.9-3.7A8.4 8.4 0 0112.5 3 8.4 8.4 0 0121 11.5z"/>
+                        </svg>
+                    </span>
+                    <span class="m-role">使用者</span>
+                </div>
+                <b class="m-title">问答工作台</b>
+                <p class="m-desc">对着已入库的文档提问，流式给答案并标注依据。左侧管理会话与检索范围，右侧显示这次回答用的模板与索引状态。</p>
+                <ul class="m-list">
+                    <li>会话与历史 · 新建 / 按时间回看</li>
+                    <li>提问与范围 · 限定在某几篇文档里召回</li>
+                    <li>回答与溯源 · 引用片段 + 可信度自查</li>
+                </ul>
+                <span class="m-go">进入问答 →</span>
+            </a>
+
+            <a class="module blue" href="/cs.html" data-perm="menu:cs" data-role="ROLE_USER">
+                <div class="m-top">
+                    <span class="m-icon">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v9a2.5 2.5 0 01-2.5 2.5H10l-4 3v-3H6.5A2.5 2.5 0 014 15.5z"/>
+                            <path d="M9 9h6M9 12.5h4"/>
+                        </svg>
+                    </span>
+                    <span class="m-role">终端用户</span>
+                </div>
+                <b class="m-title">智能客服</b>
+                <p class="m-desc">面向普通用户的服务窗口：只在客服语料里回答，答不了就转到人工并落工单，服务结束可评价。对标在线客服产品的交互形态。</p>
+                <ul class="m-list">
+                    <li>快捷服务 · 套餐 / 流量 / 宽带 / 账单 / 销户</li>
+                    <li>转人工 · 工单号 + 排队号，可查进度</li>
+                    <li>服务闭环 · 满意度评分与分布统计</li>
+                </ul>
+                <span class="m-go">进入客服 →</span>
+            </a>
+
+            <a class="module green" href="/knowledge.html" data-perm="menu:kb" data-role="ROLE_MAINTAINER">
+                <div class="m-top">
+                    <span class="m-icon">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 5.5A2.5 2.5 0 016.5 3H19v16H6.5A2.5 2.5 0 004 21.5z"/>
+                            <path d="M4 5.5V21.5"/>
+                        </svg>
+                    </span>
+                    <span class="m-role">维护者</span>
+                </div>
+                <b class="m-title">知识管理</b>
+                <p class="m-desc">管的是"库里的内容对不对"。上传解析、切片索引、删除重建都在这一页；权限与审计也归这里，因为改库的人就该能查改动记录。</p>
+                <ul class="m-list">
+                    <li>知识库管理 · 上传 / 切片 / 移除重建</li>
+                    <li>索引概况 · 片段数、文档占比、切分参数</li>
+                    <li>权限与审计 · 范围过滤边界 + 操作留痕</li>
+                </ul>
+                <span class="m-go">进入知识管理 →</span>
+            </a>
+
+            <a class="module plain" href="/ops.html" data-perm="menu:eval" data-role="ROLE_OPS">
+                <div class="m-top">
+                    <span class="m-icon">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 19V9m5 10V5m5 14v-7m5 7V8"/>
+                        </svg>
+                    </span>
+                    <span class="m-role">运营 / 评测</span>
+                </div>
+                <b class="m-title">运营与评测</b>
+                <p class="m-desc">管的是"答得好不好"。同一 query 看向量 / BM25 / 融合三段召回，跑四组消融看指标，再把差评按流水归因回知识缺口。</p>
+                <ul class="m-list">
+                    <li>命中率分析 · 三段召回并排对照</li>
+                    <li>效果评测 · 四组消融 / 多跳 / 三向对照</li>
+                    <li>差评归因 · 本地反馈 + 请求流水</li>
+                </ul>
+                <span class="m-go">进入运营与评测 →</span>
+            </a>
+
+        </div>
+
+        <div class="grid-2">
+            <div class="col">
+                <section class="panel">
+                    <div class="panel-head">
+                        <h2>知识库文档</h2>
+                        <span class="hint" id="docHint">读取中…</span>
+                    </div>
+                    <div class="panel-body tight">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th class="c-type" style="width:88px">类型</th>
+                                <th>文档名称</th>
+                                <th style="width:100px">片段</th>
+                                <th class="c-share" style="width:180px">占比</th>
+                                <th style="width:88px">操作</th>
+                            </tr>
+                            </thead>
+                            <tbody id="docRows"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-head">
+                        <h2>使用说明</h2>
+                        <span class="hint">两步走完一轮</span>
+                    </div>
+                    <ol class="steps">
+                        <li><b>入库</b>：在「文档入库」页上传 PDF / Word / Markdown，后台解析、切分、向量化，进度可轮询。</li>
+                        <li><b>提问</b>：在「知识问答」页针对已入库内容提问，流式返回答案，每条回答标注引用片段。</li>
+                        <li><b>核对</b>：点开引用可看原文；点「查可信度」让模型自查是否句句有据。</li>
+                    </ol>
+                </section>
+            </div>
+
+            <div class="col">
+                <section class="panel">
+                    <div class="panel-head">
+                        <h2>运行信息</h2>
+                        <span class="hint" id="runtimeHint">读取中…</span>
+                    </div>
+                    <div class="panel-body" style="padding:14px 18px">
+                        <div class="kv"><span>对话模型</span><b id="rtModel">--</b></div>
+                        <div class="kv"><span>推理服务</span><b id="rtBase">--</b></div>
+                        <div class="kv"><span>上下文预算</span><b id="rtCtx">--</b></div>
+                        <div class="kv"><span>混合检索</span><b id="rtHybrid">--</b></div>
+                        <div class="kv"><span>重排 / 扩写</span><b id="rtRerank">--</b></div>
+                        <div class="kv"><span>答案缓存</span><b id="rtCache">--</b></div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-head"><h2>最近评测</h2></div>
+                    <div class="panel-body" style="padding:14px 18px">
+                        <div class="kv"><span>四组消融</span><b id="evalA">--</b></div>
+                        <div class="kv"><span>多跳 Agent</span><b id="evalB">--</b></div>
+                        <div class="kv"><span>三向对照</span><b id="evalC">--</b></div>
+                        <a class="btn" href="/ops.html#eval" data-perm="menu:eval" style="margin-top:12px;width:100%">去评测页</a>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <footer class="foot">
+            <span>Spring Boot 3.5 · Spring AI 1.0 · JDK 21</span>
+            <span id="footText">--</span>
+        </footer>
+
+    </div>
+</div>
+
+<script src="/js/auth-guard.js?v=3"></script>
+<script src="/js/common.js?v=13"></script>
+<script>
+    (function () {
+        var App = window.App;
+
+        /* 键值行样式：首页右下两张小卡片共用，放在这里比塞进 common.css 更省事 */
+        var style = document.createElement('style');
+        style.textContent = '.kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;'
+            + 'color:var(--muted);padding:7px 0;border-bottom:1px dashed #eef2f8}'
+            + '.kv:last-child{border-bottom:0}.kv b{color:var(--text);font-weight:500}';
+        document.head.appendChild(style);
+
+        (async function () {
+            var s = await App.fetchStats();
+            if (!s) {
+                document.getElementById('chunkNum').textContent = '--';
+                document.getElementById('docNum').textContent = '--';
+                var tag = document.getElementById('liveTag');
+                tag.className = 'tag tag-red';
+                tag.textContent = '服务不可用';
+                return;
+            }
+
+            var n = Object.keys(s.documents || {}).length;
+            document.getElementById('chunkNum').textContent = s.totalChunks || 0;
+            document.getElementById('docNum').textContent = n;
+            document.getElementById('docHint').textContent = '共 ' + n + ' 个文档 · ' + (s.totalChunks || 0) + ' 片';
+            document.getElementById('footText').textContent = n ? '索引已就绪' : '还没有文档';
+
+            var tag = document.getElementById('liveTag');
+            tag.className = 'tag ' + (n ? 'tag-green' : 'tag-orange');
+            tag.textContent = n ? '正常' : '待入库';
+
+            App.renderDocTable(document.getElementById('docRows'), s.documents, { ask: true });
+        })();
+
+        /* 最近评测快照：只读 status，不触发跑评测（一次全量要 6~10 分钟） */
+        (async function () {
+            function pct(x) { return typeof x === 'number' ? (x * 100).toFixed(0) + '%' : '--'; }
+            function set(id, txt) { document.getElementById(id).textContent = txt; }
+
+            try {
+                var r = await fetch('/api/eval/status');
+                var d = await r.json();
+                var reps = d.reports || [];
+                if (reps.length) {
+                    set('evalA', pct(reps[0].recall) + ' / ' + pct(reps[0].correct));
+                } else {
+                    set('evalA', '未跑');
+                }
+                if (d.status && d.status !== 'IDLE' && d.status !== 'DONE') {
+                    set('evalA', d.done + '/' + d.total + ' 进行中');
+                }
+            } catch (e) {
+                set('evalA', '不可用');
+            }
+
+            function brief(url) {
+                return fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+                    if (j.status === 'DONE') return '已完成';
+                    if (j.status === 'FAILED') return '失败';
+                    if (typeof j.done === 'number' && j.total) return j.done + '/' + j.total;
+                    return j.status === 'IDLE' || !j.status ? '未跑' : j.status;
+                }).catch(function () { return '不可用'; });
+            }
+
+            set('evalB', await brief('/api/eval/agent/status'));
+            set('evalC', await brief('/api/eval/fc/status'));
+        })();
+
+        /* 运行信息：全部来自 chat-service 的 /api/chat/runtime，不再写死文案。
+           以前这里写的是 DeepSeek Chat / bge-m3，接到内网 Ollama 之后整张卡片都是假的。 */
+        (async function () {
+            function set(id, txt) { document.getElementById(id).textContent = txt; }
+            function yn(v) { return v === true ? '开' : (v === false ? '关' : '--'); }
+            try {
+                var r = await fetch('/api/chat/runtime');
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                var d = await r.json();
+                set('rtModel', d.model || '--');
+                set('rtBase', d.baseUrl || '--');
+                set('rtCtx', (d.ctxBudgetChars ? d.ctxBudgetChars + ' 字' : '--')
+                    + (d.topK ? ' · topK ' + d.topK : ''));
+                set('rtHybrid', yn(d.hybrid));
+                set('rtRerank', yn(d.rerank) + ' / ' + yn(d.expand));
+                set('rtCache', d.cacheEnabled === false ? '关'
+                    : ('开' + (d.cacheTtlMinutes ? ' · ' + d.cacheTtlMinutes + ' 分钟' : '')));
+                document.getElementById('runtimeHint').textContent = '来自服务端配置';
+            } catch (e) {
+                document.getElementById('runtimeHint').textContent = '不可用';
+            }
+        })();
+    })();
+</script>
+</body>
+</html>

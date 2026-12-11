@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>问答工作台 · 企业知识库</title>
+    <link rel="icon" href="/favicon.svg?v=20" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/chat.css?v=21">
+</head>
+<body>
+
+<!-- ===== 左侧栏：会话 / 分类 / 文档 / 范围 ===== -->
+<aside class="sidebar">
+    <button class="new-chat" type="button" id="newSession">
+        <span class="plus">+</span><span>新建会话</span>
+    </button>
+
+    <div class="side-block">
+        <div class="group-title group-title-row">
+            <span>会话历史</span>
+            <button type="button" class="mini-link" id="clearHistBtn" title="清空当前会话的服务端历史">清空当前</button>
+        </div>
+        <div class="history-list" id="sessList"></div>
+    </div>
+
+    <div class="side-block">
+        <div class="group-title">知识库范围 · 按分类</div>
+        <div class="chip-row" id="catList">
+            <button type="button" class="chip active" data-cat="">
+                <span class="cn">全部分类</span><span class="num">--</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="side-block">
+        <div class="group-title">或指定文档</div>
+        <div class="doc-list" id="scopeList">
+            <button type="button" class="doc-item active" data-scope="">
+                <span class="dot"></span><span class="nm">全部知识库</span><span class="count">--</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="scope-card">
+        <div class="scope-head">
+            <span class="label">本次检索范围</span>
+            <span class="state" id="scopeState">生效中</span>
+        </div>
+        <div class="scope-now" id="scopeInfo">全部知识库</div>
+        <div class="scope-bar"><i></i></div>
+        <div class="scope-nums">
+            <span>片段 <b id="sideChunks">--</b></span>
+            <span>文档 <b id="sideDocs">--</b></span>
+        </div>
+    </div>
+
+    <p class="side-note">范围只影响本次检索，不改变入库内容；选分类 ＝ 只在该分类的文档里召回。</p>
+
+    <nav class="side-nav">
+        <a href="/index.html" data-perm="menu:console">工作台</a>
+        <a href="/chat.html" data-perm="menu:chat" class="active">问答</a>
+        <a href="/cs.html" data-perm="menu:cs">智能客服</a>
+        <a href="/knowledge.html" data-perm="menu:kb">知识管理</a>
+        <a href="/ops.html" data-perm="menu:eval">运营与评测</a>
+    </nav>
+</aside>
+
+<!-- ===== 主区 ===== -->
+<main class="main">
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-logo">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2z" fill="#fff"/>
+                </svg>
+            </div>
+            <div class="brand-meta">
+                <span class="title">对话</span>
+                <span class="sub">
+                    <span class="live-dot"></span>
+                    <span id="indexInfo">读取索引概况…</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="topbar-right">
+            <span class="tag tag-gray" id="scopeTag">全部知识库</span>
+            <span class="mode-tag" id="modeTag">
+                <span class="dot"></span>
+                <span id="modeHint">单步检索</span>
+            </span>
+        </div>
+    </header>
+
+    <div class="chat-scroll" id="chatScroll">
+        <div class="chat-inner" id="chatBox">
+
+            <div class="empty" id="empty">
+                <span class="empty-bot" data-robot="84"></span>
+                <p class="empty-title">你好，我是知识库助手</p>
+                <p class="empty-sub">这一页只负责提问。答案会标注依据，点开引用就能看到原文片段。</p>
+                <div class="suggests" id="suggests">
+                    <button type="button" class="sug" data-q="整机保修期是多久？">整机保修期是多久？</button>
+                    <button type="button" class="sug" data-q="Sentinel 滑动窗口为什么默认是两个 500ms 窗口？">
+                        Sentinel 滑动窗口为什么默认是两个 500ms 窗口？
+                    </button>
+                    <button type="button" class="sug" data-q="消息重复、丢失、积压三大问题怎么系统解决？">
+                        消息重复、丢失、积压怎么系统解决？
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="composer">
+        <div class="composer-inner">
+            <div class="input-box">
+                <textarea id="questionInput" rows="1"
+                          placeholder="针对已入库文档提问，例如：整机保修期是多久？"></textarea>
+
+                <button type="button" class="switch-wrap" id="agentToggle" aria-pressed="false"
+                        title="用多步检索回答需要跨章节组合的问题">
+                    <span class="switch"><i></i></span>
+                    <span class="sw-label">深度检索</span>
+                </button>
+
+                <button class="send-btn" id="sendBtn" type="button" aria-label="发送">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#fff"
+                         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="composer-hint">
+                <span><kbd>Enter</kbd> 发送</span>
+                <span><kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span>
+                <span>答案均标注出处</span>
+                <span class="status-msg" id="statusMsg"></span>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script src="/js/auth-guard.js?v=3"></script>
+<script src="/js/common.js?v=20"></script>
+<script src="/js/chat.js?v=21"></script>
+</body>
+</html>

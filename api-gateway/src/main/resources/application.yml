@@ -1,0 +1,73 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  main:
+    web-application-type: reactive
+  web:
+    resources:
+      static-locations: classpath:/static/
+  # 网关读 Redis：auth:uv:{uid}（token_version）、auth:rp:{role}（角色权限点）
+  data:
+    redis:
+      host: ${AUTH_REDIS_HOST:127.0.0.1}
+      port: ${AUTH_REDIS_PORT:6379}
+      password: ${AUTH_REDIS_PASSWORD:}
+      database: ${AUTH_REDIS_DB:0}
+      timeout: 2s
+      connect-timeout: 2s
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # 账号域 -> auth-service（登录 / 刷新 / 用户 / 角色）
+            - id: auth-service
+              uri: ${AUTH_URL:http://localhost:8085}
+              predicates:
+                - Path=/api/auth/**
+            # 问答 / Agent / Prompt / Trace -> chat-service
+            - id: chat-service
+              uri: ${CHAT_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/chat/**,/api/agent/**,/api/prompt/**,/api/trace/**
+            # 评测 -> eval-service
+            - id: eval-service
+              uri: ${EVAL_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/eval/**
+            # 知识入库 / 分类 / 调试 -> knowledge-service
+            - id: knowledge-service
+              uri: ${KNOWLEDGE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/kb/**
+            # 客服流程（欢迎语 / 转人工 / 工单 / 满意度） -> customer-service
+            # 注意：客服页的提问不走这里，仍打 /api/chat/stream，由 chat-service 负责生成
+            - id: customer-service
+              uri: ${CS_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/cs/**
+          global-cors:
+            cors-configurations:
+              '[/**]':
+                allowed-origin-patterns: "*"
+                allowed-methods: "*"
+                allowed-headers: "*"
+
+app:
+  auth:
+    # 总开关：false 时网关放行并注入 X-User-Id=1，用于回滚
+    enabled: ${AUTH_ENABLED:true}
+    # 与 auth-service 同一份密钥；不填则网关拒绝一切请求（宁可全挂，不可裸奔）
+    jwt-secret: ${AUTH_JWT_SECRET:}
+    cookie-access: airag_at
+    cookie-csrf: airag_csrf
+    # Redis 不可用时降级为"只靠 auth-service 回源取权限"
+    redis-enabled: true
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    com.example.airag: INFO

@@ -1,0 +1,99 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: #2b3648;
+  background:
+    radial-gradient(900px 500px at 12% 8%, #dce8ff 0%, rgba(220, 232, 255, 0) 60%),
+    radial-gradient(700px 500px at 92% 92%, #e4f0ff 0%, rgba(228, 240, 255, 0) 62%),
+    #f0f3f8;
+}
+
+.wrap { width: 100%; padding: 24px; }
+
+.card {
+  width: 100%;
+  max-width: 392px;
+  margin: 0 auto;
+  padding: 34px 34px 22px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgba(24, 54, 116, .12), 0 2px 6px rgba(24, 54, 116, .06);
+}
+
+.brand { display: flex; align-items: center; gap: 13px; margin-bottom: 26px; }
+
+.logo {
+  width: 44px; height: 44px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #1664ff, #4b8bff);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.brand h1 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: .3px; }
+.brand p { margin: 4px 0 0; font-size: 12px; color: #6b7a90; }
+
+.field { display: block; margin-bottom: 14px; }
+.field span { display: block; margin-bottom: 6px; font-size: 12.5px; color: #4a5a70; }
+
+.field input {
+  width: 100%;
+  height: 42px;
+  padding: 0 13px;
+  font-size: 14px;
+  color: #2b3648;
+  background: #f7f9fd;
+  border: 1px solid #dde5f0;
+  border-radius: 8px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+
+.field input:focus {
+  background: #fff;
+  border-color: #1664ff;
+  box-shadow: 0 0 0 3px rgba(22, 100, 255, .12);
+}
+
+.err {
+  min-height: 18px;
+  margin: 2px 0 10px;
+  font-size: 12.5px;
+  color: #d93a45;
+}
+
+button[type="submit"] {
+  width: 100%;
+  height: 42px;
+  border: 0;
+  border-radius: 8px;
+  background: #1664ff;
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: background .15s, transform .05s;
+}
+
+button[type="submit"]:hover { background: #0d4fd6; }
+button[type="submit"]:active { transform: translateY(1px); }
+button[type="submit"]:disabled { background: #9db7f0; cursor: default; }
+
+.foot {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #eef2f8;
+  font-size: 11.5px;
+  color: #96a3b6;
+  text-align: center;
+  line-height: 1.6;
+}

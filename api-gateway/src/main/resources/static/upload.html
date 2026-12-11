@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>文档入库 · 知识管理</title>
+    <link rel="icon" href="/favicon.svg?v=14" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/common.css?v=14">
+    <link rel="stylesheet" href="/css/upload.css?v=14">
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="side-brand">
+        <span class="mark" data-robot="26"></span>
+        <div>
+            <b>企业知识库</b>
+            <small>Knowledge Console</small>
+        </div>
+    </div>
+
+    <div class="side-group">主导航</div>
+    <nav class="side-nav">
+        <a href="/index.html" data-perm="menu:console">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            工作台
+        </a>
+        <a href="/chat.html" data-perm="menu:chat">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.4 8.4 0 01-8.5 8.3 8.9 8.9 0 01-3.8-.8L3 21l1.9-5a8 8 0 01-.9-3.7A8.4 8.4 0 0112.5 3 8.4 8.4 0 0121 11.5z"/>
+            </svg>
+            问答工作台
+        </a>
+        <a href="/knowledge.html" data-perm="menu:kb" class="active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 5.5A2.5 2.5 0 016.5 3H19v16H6.5A2.5 2.5 0 004 21.5z"/><path d="M4 5.5V21.5"/>
+            </svg>
+            知识管理
+        </a>
+        <a href="/ops.html" data-perm="menu:eval">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19V9m5 10V5m5 14v-7m5 7V8"/>
+            </svg>
+            运营与评测
+        </a>
+    </nav>
+
+    <div class="side-foot">
+        <div class="side-stat">
+            <div class="row"><span>索引片段</span><b id="sbChunks">--</b></div>
+            <div class="row"><span>文档数量</span><b id="sbDocs">--</b></div>
+            <div class="live" id="sbLive"><i></i>检索服务运行中</div>
+        </div>
+    </div>
+</aside>
+
+<div class="main">
+
+    <header class="topbar">
+        <div class="crumb">知识管理<span class="sep">/</span><b>文档入库</b></div>
+        <div class="topbar-right">
+            <button type="button" class="icon-btn" title="通知" aria-label="通知">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
+                     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/>
+                </svg>
+            </button>
+            <div class="divider"></div>
+            <div class="who">
+                <span class="avatar-chip">A</span>
+                <span class="who-name">admin</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="content">
+
+        <section class="page-head">
+            <div>
+                <h1>文档入库</h1>
+                <p>上传 → 解析 → 结构化切分 → 向量化写入索引。只有这一页有上传入口，问答页不出现任何文件控件。</p>
+            </div>
+            <span class="pb-art" data-art="skyline"></span>
+        </section>
+
+        <section class="panel" id="upload">
+            <div class="panel-head">
+                <h2>上传文档</h2>
+                <span class="hint">单文件 ≤ 50MB · 内容未变会自动跳过重建</span>
+            </div>
+            <div class="panel-body">
+                <!-- 只有这一页允许上传 -->
+                <div class="dropzone" id="dropZone" tabindex="0" role="button" aria-label="选择或拖拽文件">
+                    <span class="dz-bot" data-robot="52" data-state="idle"></span>
+                    <div class="dz-text">
+                        <p class="dz-title">拖拽文件到此处，或 <span class="link">点击选择文件</span></p>
+                        <p class="note">支持 PDF / DOCX / PPTX / TXT / MD / CSV，解析与向量化在后台异步执行</p>
+                    </div>
+                    <input type="file" id="fileInput"
+                           accept=".pdf,.docx,.doc,.pptx,.txt,.md,.markdown,.html,.csv">
+                </div>
+
+                <div class="upload-actions">
+                    <button class="btn btn-primary btn-lg" id="uploadBtn">开始解析</button>
+                    <span class="file-name" id="fileName">未选择文件</span>
+                    <span class="status-msg" id="uploadStatus" style="margin-left:auto"></span>
+                </div>
+
+                <div class="progress" id="progressWrap" hidden>
+                    <div class="bar"><i id="bar"></i></div>
+                    <span id="progressText">0%</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel" id="docList">
+            <div class="panel-head">
+                <h2>已入库文档</h2>
+                <span class="hint"><span id="docCount">读取中…</span> · 移除只影响索引，源文件仍在 docs 目录</span>
+            </div>
+            <div class="panel-body tight">
+                <div class="table-scroll">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th class="c-type" style="width:88px">类型</th>
+                            <th>文档名称</th>
+                            <th style="width:110px">片段</th>
+                            <th class="c-share" style="width:200px">占比</th>
+                            <th style="width:88px">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody id="docs"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <footer class="foot">
+            <span>Spring Boot 3.5 · Spring AI 1.0 · JDK 21</span>
+            <span id="totalText"></span>
+        </footer>
+
+    </div>
+</div>
+
+<script src="/js/auth-guard.js?v=3"></script>
+<script src="/js/common.js?v=14"></script>
+<script src="/js/upload.js?v=14"></script>
+</body>
+</html>

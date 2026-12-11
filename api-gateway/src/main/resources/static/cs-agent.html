@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>坐席工作台 · 企业知识库</title>
+<link rel="icon" href="/favicon.svg?v=22" type="image/svg+xml" />
+<link rel="stylesheet" href="/css/admin.css?v=3" />
+</head>
+<body>
+<header class="top">
+  <div class="brand">企业知识库<small>Agent Console</small></div>
+  <nav>
+    <a href="/index.html" data-perm="menu:console">工作台</a>
+    <a href="/cs.html" data-perm="menu:cs">智能客服</a>
+    <a href="/cs-agent.html" data-perm="cs:ticket:handle" class="active">坐席工作台</a>
+    <a href="/admin/audit.html" data-perm="admin:audit:read">审计日志</a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="who" id="who">--</div>
+</header>
+
+<main class="main">
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>服务概况</h2>
+      <span class="desc">工单量、排队、满意度——客服页只给客户看，这里给坐席和主管看</span>
+      <div class="spacer"></div>
+      <button class="btn sm" id="refreshStats">刷新</button>
+      <span class="status" id="statsStatus"></span>
+    </div>
+    <div class="panel-body">
+      <div class="stat-grid" id="statGrid">
+        <div class="stat"><div class="k">加载中…</div><div class="v">--</div></div>
+      </div>
+      <div class="dist" id="scoreDist"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>全量工单</h2>
+      <span class="desc">默认按最新在前，可只看排队中</span>
+      <div class="spacer"></div>
+      <select id="statusFilter">
+        <option value="ALL">全部状态</option>
+        <option value="WAITING">排队中</option>
+        <option value="OFFLINE">非服务时间登记</option>
+        <option value="HANDLING">处理中</option>
+        <option value="RESOLVED">已解决</option>
+        <option value="CLOSED">已关闭</option>
+      </select>
+      <button class="btn sm" id="reloadTickets">刷新</button>
+    </div>
+    <div id="ticketWrap"><div class="empty">加载中…</div></div>
+    <div class="pager">
+      <button class="btn sm" id="prev">上一页</button>
+      <span id="pagerInfo">第 1 / 1 页 · 共 0 条</span>
+      <button class="btn sm" id="next">下一页</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>问答质量（近 7 天）</h2>
+      <span class="desc">轮数、兜底率、平均引用数、平均耗时，来自 PG 视图</span>
+    </div>
+    <div id="qualityWrap"><div class="empty">加载中…</div></div>
+  </section>
+
+</main>
+
+<script src="/js/auth-guard.js?v=3"></script>
+<script src="/js/cs-agent.js?v=1"></script>
+</body>
+</html>

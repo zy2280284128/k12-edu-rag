@@ -1,0 +1,66 @@
+server:
+  port: 8081
+  # 只监听回环：外部必须经网关进来，直连业务端口会绕过鉴权
+  address: ${BIND_ADDR:127.0.0.1}
+
+spring:
+  application:
+    name: knowledge-service
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+  # PostgreSQL 数据源：环境变量优先
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/knowledgeService?sslmode=disable}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  ai:
+    # 本服务不装配对话模型（依赖里已去掉 openai starter），
+    # 只需要 embedding，见 app.embedding + EmbeddingConfig。
+    vectorstore:
+      pgvector:
+        dimensions: 1024
+        id-type: text
+        index-type: hnsw
+        distance-type: cosine-distance
+        initialize-schema: true
+        table-name: knowledgeService_vector_store
+
+app:
+  rag:
+    docs-dir: ${KB_HOME:D:/file/konwledge}/docs
+    data-dir: ${KB_HOME:D:/file/konwledge}/data
+    chunk-size: 800
+    chunk-overlap: 350
+    splitter: structure
+    top-k: 5
+    candidate-k: 20
+    similarity-threshold: 0.45
+    auto-ingest-on-startup: ${AUTO_INGEST:true}
+    hybrid-enabled: false
+    rerank-enabled: false
+    rerank-top-n: 5
+    rerank-model: BAAI/bge-reranker-v2-m3
+  embedding:
+    base-url: https://api.siliconflow.cn
+    # 密钥只从环境变量注入，不再写死；启动脚本会读取 config/secrets.env
+    api-key: ${SILICONFLOW_API_KEY}
+    model: BAAI/bge-m3
+    dimensions: 1024
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+logging:
+  level:
+    com.example.airag: INFO

@@ -1,0 +1,18 @@
+-- ============================================================
+-- 已拆分：本文件不再执行任何 DDL，只作为入口说明保留。
+--
+-- 原因：微服务是按库隔离的（knowledgeService / chatService），
+-- 而本文件把两个域的建表语句混在一起，同时带上 `-d ai_rag` 的旧注释。
+-- 直接跑它会只建到一个库里：另一个服务启动后一查表就报 relation does not exist，
+-- 这种"建表脚本本身造成的故障"排查成本很高。
+--
+-- 正确做法（二选一）：
+--   1) 推荐：PowerShell 交互式执行
+--        $env:PGPASSWORD='<密码>'; .\sql\db-setup.ps1
+--
+--   2) 手工分库执行
+--        psql -U postgres -d knowledgeService -f sql/knowledge-schema.sql
+--        psql -U postgres -d chatService      -f sql/chat-schema.sql
+--
+-- 两个脚本都是幂等的，升级时重跑即可。
+-- ============================================================

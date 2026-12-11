@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>青禾教育 · 学员服务中心</title>
+<link rel="icon" href="/favicon.svg?v=22" type="image/svg+xml" />
+<link rel="stylesheet" href="/css/cs.css?v=5" />
+</head>
+<body>
+
+<!-- ===== 顶栏 ===== -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+    </div>
+    <div>
+      <div class="brand-title" id="brandName">青禾教育 · 学员服务中心</div>
+      <div class="brand-sub" id="brandSub">7×24 智能学务顾问 · 人工 09:00—21:00</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="online" id="onlineBox"><span class="dot"></span><span id="onlineText">服务在线</span></span>
+    <span class="vip-badge" id="vipBadge" style="display:none"></span>
+    <a class="nav-link" href="/chat.html" data-perm="menu:chat">问答工作台
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+    <a class="nav-link" href="/cs-agent.html" data-perm="cs:ticket:handle">坐席工作台
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+    <div class="topbar-avatar" title="当前用户">A</div>
+    <span class="who-name" id="whoName"></span>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- ===== 左栏 ===== -->
+  <aside class="side-left">
+    <div class="panel agent-card">
+      <div class="agent-head">
+        <div class="agent-avatar">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="12.5" width="4.5" height="7" rx="2.25"/><rect x="17.5" y="12.5" width="4.5" height="7" rx="2.25"/><path d="M19.75 19.5v1a3 3 0 0 1-3 3H13"/></svg>
+        </div>
+        <div>
+          <div class="agent-name" id="agentName">学务顾问 小禾</div>
+          <div class="agent-status" id="agentStatus"><span class="dot"></span><span id="agentStatusText">在线 · 智能应答中</span></div>
+        </div>
+      </div>
+      <div class="agent-meta" id="agentMeta">平均响应 30 秒 · 已服务学员 50 万+</div>
+    </div>
+
+    <button class="new-chat" type="button" id="newSession">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+      <span>新建咨询</span>
+    </button>
+
+    <div class="panel side-block">
+      <div class="side-title">自助服务</div>
+      <div class="svc-grid" id="svcGrid">
+        <div class="empty-hint">加载中…</div>
+      </div>
+    </div>
+
+    <div class="panel side-block">
+      <div class="side-title">会话记录<span class="title-hint">点击切换</span></div>
+      <div class="history-list" id="historyList">
+        <div class="empty-hint">还没有会话</div>
+      </div>
+    </div>
+
+    <div class="panel side-block" id="ticketCard" style="display:none">
+      <div class="side-title">我的工单</div>
+      <div class="ticket-list" id="ticketList"></div>
+    </div>
+
+    <div class="panel sys-card">
+      <div class="source-row"><span class="s-dot" id="dotPg"></span><span>工单评价 · PG</span><b id="txtPg">—</b></div>
+      <div class="source-row"><span class="s-dot" id="dotMy"></span><span>学员课程 · MySQL</span><b id="txtMy">—</b></div>
+      <div class="source-row"><span class="s-dot" id="dotRd"></span><span>会话记录 · Redis</span><b id="txtRd">—</b></div>
+      <div class="source-row kb-row"><span>知识库语料</span><b id="txtKb">—</b></div>
+    </div>
+  </aside>
+
+  <!-- ===== 中栏 ===== -->
+  <main class="panel chat-panel">
+    <div class="chat-head">
+      <div class="chat-head-meta">
+        <span class="chat-title">在线学务顾问</span>
+        <span class="chat-sub" id="chatSub">正在接入学务知识…</span>
+      </div>
+      <div class="chat-head-actions">
+        <button class="btn-outline" type="button" id="rateBtn">评价服务</button>
+        <button class="btn-outline danger" type="button" id="endBtn">结束会话</button>
+      </div>
+    </div>
+
+    <div class="chat-scroll" id="chatScroll">
+      <div class="chat-inner" id="chatInner">
+        <!-- 信任条 / 欢迎卡由 JS 渲染 -->
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="composer-inner">
+        <div class="tool-row">
+          <button class="tool-btn" type="button" id="toolTransfer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/></svg>
+            <span>转人工</span>
+          </button>
+          <button class="tool-btn" type="button" id="toolTrial">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span>预约试听</span>
+          </button>
+          <button class="tool-btn" type="button" id="toolClear">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            <span>清空当前会话</span>
+          </button>
+        </div>
+        <div class="input-row">
+          <div class="input-box">
+            <textarea id="inputBox" rows="1" placeholder="请输入您的问题，例如：少儿编程课怎么报名"></textarea>
+          </div>
+          <button class="send-btn" id="sendBtn" type="button" aria-label="发送">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="composer-hint">
+          <span><kbd>Enter</kbd> 发送</span>
+          <span><kbd>Shift + Enter</kbd> 换行</span>
+          <span id="scopeHint">答复均标注学务依据</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== 右栏 ===== -->
+  <aside class="side-right">
+
+    <!-- 学员信息：MySQL edu_* -->
+    <div class="panel student-card">
+      <div class="student-head">
+        <div class="student-avatar" id="stuAvatar">学</div>
+        <div>
+          <div class="student-name" id="stuName">学员信息查询</div>
+          <div class="student-tag" id="stuTag">输入学员号或手机号</div>
+        </div>
+      </div>
+      <div class="lookup">
+        <input type="text" id="stuInput" placeholder="输入学员号 / 手机号" />
+        <button type="button" id="stuQuery">查询</button>
+      </div>
+      <div class="lookup-hint">示例 <button type="button" id="useDemoStu">13800138000</button> ·
+        <button type="button" id="askRemain">查一下我的剩余课时</button></div>
+      <div class="student-body" id="stuBody">
+        <div class="empty-hint">查询后可看在学课程、剩余课时与最近缴费</div>
+      </div>
+    </div>
+
+    <!-- 课程分类 -->
+    <div class="panel cat-block">
+      <div class="block-title">课程分类</div>
+      <div id="catBlock"><div class="empty-hint">加载中…</div></div>
+    </div>
+
+    <!-- 常见问题 -->
+    <div class="panel faq-block">
+      <div class="block-title">常见问题</div>
+      <div class="faq-tabs" id="faqTabs"></div>
+      <div class="faq-list" id="faqList"></div>
+    </div>
+
+    <!-- 服务承诺 -->
+    <div class="panel promise">
+      <div class="promise-title">服务承诺</div>
+      <div id="promiseList"></div>
+      <div class="notice" id="noticeText"></div>
+    </div>
+
+  </aside>
+
+</div>
+
+<!-- ===== 转人工弹窗 ===== -->
+<div class="mask" id="transferMask">
+  <div class="modal">
+    <div class="modal-head">
+      <span>转接人工学务顾问</span>
+      <button class="modal-close" type="button" data-close="transferMask">×</button>
+    </div>
+    <div class="modal-body">
+      <label class="field">
+        <span>问题类型</span>
+        <select id="tTopic">
+          <option>报名与缴费</option>
+          <option>课程与班型</option>
+          <option>试听预约</option>
+          <option>退费与发票</option>
+          <option>学习进度与补课</option>
+          <option>账号与资料</option>
+          <option>投诉与建议</option>
+          <option>其他</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>联系手机号（选填）</span>
+        <input id="tPhone" type="text" inputmode="numeric" maxlength="11" placeholder="便于回电，可不填" />
+      </label>
+      <label class="field">
+        <span>问题描述</span>
+        <textarea id="tDetail" rows="3" placeholder="把问题说清楚一些，顾问才好接手（至少 5 个字）"></textarea>
+      </label>
+      <div class="modal-tip" id="transferTip"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" type="button" data-close="transferMask">取消</button>
+      <button class="btn-primary" type="button" id="transferSubmit">提交工单</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 评价弹窗 ===== -->
+<div class="mask" id="rateMask">
+  <div class="modal">
+    <div class="modal-head">
+      <span>为本轮服务打分</span>
+      <button class="modal-close" type="button" data-close="rateMask">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="stars" id="stars">
+        <button type="button" data-score="1">★</button>
+        <button type="button" data-score="2">★</button>
+        <button type="button" data-score="3">★</button>
+        <button type="button" data-score="4">★</button>
+        <button type="button" data-score="5">★</button>
+      </div>
+      <div class="tags" id="rateTags">
+        <button type="button" data-tag="回答准确">回答准确</button>
+        <button type="button" data-tag="响应快">响应快</button>
+        <button type="button" data-tag="有依据">有依据</button>
+        <button type="button" data-tag="没解决问题">没解决问题</button>
+        <button type="button" data-tag="答非所问">答非所问</button>
+      </div>
+      <textarea id="rateComment" rows="2" placeholder="还有什么想告诉我们的？（选填）"></textarea>
+      <div class="modal-tip" id="rateTip"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" type="button" data-close="rateMask">取消</button>
+      <button class="btn-primary" type="button" id="rateSubmit">提交评价</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/js/auth-guard.js?v=3"></script>
+<script src="/js/cs.js?v=5"></script>
+</body>
+</html>

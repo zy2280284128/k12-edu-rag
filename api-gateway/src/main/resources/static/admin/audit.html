@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>审计日志 · 企业知识库</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/css/admin.css?v=3" />
+</head>
+<body>
+<header class="top">
+  <div class="brand">企业知识库<small>Admin Console</small></div>
+  <nav>
+    <a href="/index.html" data-perm="menu:console">工作台</a>
+    <a href="/chat.html" data-perm="menu:chat">问答</a>
+    <a href="/cs.html" data-perm="menu:cs">客服</a>
+    <a href="/knowledge.html" data-perm="menu:kb">知识</a>
+    <a href="/ops.html" data-perm="menu:eval">运营</a>
+    <a href="/admin/users.html" data-perm="admin:user:read">用户管理</a>
+    <a href="/admin/roles.html" data-perm="admin:role:read">角色权限</a>
+    <a href="/admin/audit.html" data-perm="admin:audit:read" class="active">审计日志</a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="who" id="who">--</div>
+</header>
+
+<main class="main">
+  <section class="panel">
+    <div class="panel-head">
+      <h2 id="title">操作审计</h2>
+      <span class="desc" id="desc">谁在什么时候改了什么，全部落库</span>
+      <div class="spacer"></div>
+      <button class="btn sm" id="tabAudit">操作审计</button>
+      <button class="btn sm" id="tabLogin">登录日志</button>
+      <button class="btn sm" id="exportBtn">导出 CSV</button>
+    </div>
+
+    <!-- 筛选条：以前只有 limit，等于"能看不能查" -->
+    <div class="filters">
+      <input type="text" id="keyword" placeholder="关键词：用户名 / 详情 / 对象ID / IP" />
+      <select id="actionSel">
+        <option value="">全部动作</option>
+        <option value="login">login</option>
+        <option value="logout">logout</option>
+        <option value="password">password</option>
+        <option value="user">user.*</option>
+        <option value="role">role.*</option>
+        <option value="kb">kb.*</option>
+      </select>
+      <select id="resultSel">
+        <option value="">全部结果</option>
+        <option value="SUCCESS">成功</option>
+        <option value="FAIL">失败</option>
+      </select>
+      <input type="date" id="from" />
+      <input type="date" id="to" />
+      <button class="btn sm primary" id="search">查询</button>
+      <button class="btn sm" id="reset">重置</button>
+      <span class="status" id="status"></span>
+    </div>
+
+    <div id="listWrap"><div class="empty">加载中…</div></div>
+
+    <div class="pager">
+      <button class="btn sm" id="prev">上一页</button>
+      <span id="pagerInfo">第 1 / 1 页 · 共 0 条</span>
+      <button class="btn sm" id="next">下一页</button>
+      <select id="pageSize">
+        <option value="20">20 条/页</option>
+        <option value="50">50 条/页</option>
+        <option value="100">100 条/页</option>
+      </select>
+    </div>
+  </section>
+</main>
+
+<script src="/js/auth-guard.js?v=3"></script>
+<script src="/js/admin-audit.js?v=2"></script>
+</body>
+</html>

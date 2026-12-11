@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>角色权限 · 企业知识库</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/css/admin.css?v=3" />
+</head>
+<body>
+<header class="top">
+  <div class="brand">企业知识库<small>Admin Console</small></div>
+  <nav>
+    <a href="/index.html" data-perm="menu:console">工作台</a>
+    <a href="/chat.html" data-perm="menu:chat">问答</a>
+    <a href="/cs.html" data-perm="menu:cs">客服</a>
+    <a href="/knowledge.html" data-perm="menu:kb">知识</a>
+    <a href="/ops.html" data-perm="menu:eval">运营</a>
+    <a href="/admin/users.html" data-perm="admin:user:read">用户管理</a>
+    <a href="/admin/roles.html" data-perm="admin:role:read" class="active">角色权限</a>
+    <a href="/admin/audit.html" data-perm="admin:audit:read">审计日志</a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="who" id="who">--</div>
+</header>
+
+<main class="main">
+  <div class="split">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>角色</h2>
+        <div class="spacer"></div>
+        <button class="btn sm primary" id="btnNewRole">新建</button>
+      </div>
+      <div id="roleList"><div class="empty">加载中…</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 id="curName">选择一个角色</h2>
+        <span class="desc" id="curDesc"></span>
+        <div class="spacer"></div>
+        <button class="btn sm danger" id="btnDelRole" style="display:none">删除角色</button>
+        <button class="btn sm primary" id="btnSave" disabled>保存</button>
+      </div>
+      <div class="panel-body" id="detail">
+        <div class="empty">左侧点击一个角色，编辑它的权限点与数据范围</div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="mask" id="mask">
+  <div class="dialog">
+    <h3>新建角色</h3>
+    <div class="body">
+      <div class="form-row"><label>编码</label><input type="text" id="nCode" placeholder="英文小写，例如 auditor" /></div>
+      <div class="form-row"><label>名称</label><input type="text" id="nName" placeholder="例如 审计员" /></div>
+      <div class="form-row"><label>说明</label><input type="text" id="nDesc" placeholder="可选" /></div>
+      <div class="hint">编码是权限判定用的标识，创建后不可修改。</div>
+    </div>
+    <div class="foot">
+      <button class="btn" id="dlgCancel">取消</button>
+      <button class="btn primary" id="dlgSave">创建</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/js/auth-guard.js?v=3"></script>
+<script src="/js/admin-roles.js?v=2"></script>
+</body>
+</html>
